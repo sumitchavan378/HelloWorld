@@ -1,14 +1,16 @@
-name: Validate Jira Impact Areas
+name: Jira Validation
 
 on:
   pull_request:
     branches:
-      - master
+      - dev
+      - uat
+      - pprod
     types: [opened, edited, synchronize, reopened]
 
 jobs:
   jira-impact-check:
-    name: Jira Impact Areas Validation
+    name: Jira Validation
     runs-on: ubuntu-latest
 
     steps:
@@ -18,10 +20,11 @@ jobs:
       - name: Install jq
         run: sudo apt-get update && sudo apt-get install -y jq
 
-      - name: Run Jira Impact Validation Script
+      - name: Run Jira Validation Script
         run: bash .github/scripts/jira_check.sh
         env:
           JIRA_USERNAME: ${{ secrets.JIRA_USERNAME }}
           JIRA_API_TOKEN: ${{ secrets.JIRA_API_TOKEN }}
           PR_TITLE: ${{ github.event.pull_request.title }}
+          BASE_BRANCH: ${{ github.base_ref }}
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
